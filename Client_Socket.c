@@ -1,12 +1,16 @@
 #include <arpa/inet.h>
+#include <netinet/in.h>
+#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/socket.h>
 #include <unistd.h>
 #define PORT 8080
+#define SO_BINDTODEVICE 25
 
 int main(int argc, char const* argv[])
 {
+    int opt = 1;
     int status, valread, client_fd;
     struct sockaddr_in serv_addr;
     char* hello = "Hello from client";
@@ -16,12 +20,18 @@ int main(int argc, char const* argv[])
         return -1;
     }
 
+     // Forcefully attaching socket to the port 8080
+    if (setsockopt(client_fd, SO_BINDTODEVICE, "wlp0s20f3.20", &opt,
+                   sizeof(opt))) {
+        perror("setsockopt");
+        exit(EXIT_FAILURE);
+    }
     serv_addr.sin_family = AF_INET;
     serv_addr.sin_port = htons(PORT);
 
     // Convert IPv4 and IPv6 addresses from text to binary
     // form
-    if (inet_pton(AF_INET, "127.0.0.1", &serv_addr.sin_addr)
+    if (inet_pton(AF_INET, "10.146.74.87", &serv_addr.sin_addr)
         <= 0) {
         printf(
             "\nInvalid address/ Address not supported \n");

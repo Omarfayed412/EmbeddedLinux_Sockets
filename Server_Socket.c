@@ -5,6 +5,8 @@
 #include <sys/socket.h>
 #include <unistd.h>
 #define PORT 8080
+#define SO_BINDTODEVICE 25
+
 int main(int argc, char const* argv[])
 {
     int server_fd, new_socket;
@@ -22,8 +24,7 @@ int main(int argc, char const* argv[])
     }
 
     // Forcefully attaching socket to the port 8080
-    if (setsockopt(server_fd, SOL_SOCKET,
-                   SO_REUSEADDR, &opt,
+    if (setsockopt(server_fd, SO_BINDTODEVICE | SO_BINDTODEVICE, "wlp0s20f3.100", &opt,
                    sizeof(opt))) {
         perror("setsockopt");
         exit(EXIT_FAILURE);
